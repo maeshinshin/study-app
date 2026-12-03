@@ -1,5 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
-import { Button } from "./ui/button";
+import { CircleAlert } from "lucide-preact";
+import { Alert, AlertDescription } from "./ui/alert";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { text, type Lang } from "../lib/i18n";
 import config from "study-app:config";
 import { pickExam, toStats, type Item, type ProgressRow, type Result } from "../lib/quiz";
@@ -80,19 +82,18 @@ export default function Quiz() {
   const toolbar = (
     <div className="mb-3 flex items-center justify-end gap-2">
       <ThemeToggle />
-      <div role="group" aria-label="Language" className="inline-flex rounded-lg border p-0.5">
-        {(["en", "ja"] as const).map((l) => (
-          <Button key={l} size="sm" variant={lang === l ? "secondary" : "ghost"} aria-pressed={lang === l} onClick={() => setLang(l)}>
-            {l === "en" ? "EN" : "日本語"}
-          </Button>
-        ))}
-      </div>
+      {/* An empty value means the pressed item was clicked again; keep the current language. */}
+      <ToggleGroup type="single" variant="outline" size="sm" spacing={0} aria-label="Language" value={lang} onValueChange={(v) => v && setLang(v as Lang)}>
+        <ToggleGroupItem value="en">EN</ToggleGroupItem>
+        <ToggleGroupItem value="ja">日本語</ToggleGroupItem>
+      </ToggleGroup>
     </div>
   );
   const alert = error && (
-    <p role="alert" className="mb-4 rounded-lg bg-destructive/10 p-3 text-destructive">
-      {error}
-    </p>
+    <Alert variant="destructive" className="mb-4">
+      <CircleAlert />
+      <AlertDescription>{error}</AlertDescription>
+    </Alert>
   );
 
   if (!data) {

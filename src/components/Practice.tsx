@@ -1,4 +1,6 @@
 import { useState } from "preact/hooks";
+import { CircleAlert } from "lucide-preact";
+import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import { Progress } from "./ui/progress";
@@ -62,9 +64,10 @@ export default function Practice({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx
       <CardContent className="grid gap-3">
         <Options q={q} order={orders[index]} lang={ctx.lang} selected={selected} onChange={setSelected} correctAnswers={result?.correct_answers} />
         {error && (
-          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-destructive">
-            {error}
-          </p>
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         {result && <Explanation result={result} ctx={ctx} />}
       </CardContent>

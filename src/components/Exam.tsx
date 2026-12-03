@@ -1,4 +1,17 @@
 import { useEffect, useState } from "preact/hooks";
+import { CircleAlert } from "lucide-preact";
+import { Alert, AlertDescription } from "./ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "./ui/alert-dialog";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import config from "study-app:config";
@@ -83,9 +96,10 @@ export default function Exam({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx; on
             onChange={(s) => setSelections(selections.map((old, i) => (i === index ? s : old)))}
           />
           {error && (
-            <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-destructive">
-              {error}
-            </p>
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
         </CardContent>
         <CardFooter className="flex gap-2">
@@ -115,14 +129,31 @@ export default function Exam({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx; on
           </button>
         ))}
       </nav>
-      <Button
-        size="lg"
-        variant="destructive"
-        disabled={grading}
-        onClick={() => (unanswered === 0 || confirm(t.confirmFinish(unanswered))) && finish()}
-      >
-        {grading ? t.grading : t.finishExam}
-      </Button>
+      {unanswered === 0 ? (
+        <Button size="lg" variant="destructive" disabled={grading} onClick={finish}>
+          {grading ? t.grading : t.finishExam}
+        </Button>
+      ) : (
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button size="lg" variant="destructive" disabled={grading}>
+              {grading ? t.grading : t.finishExam}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t.finishExam}</AlertDialogTitle>
+              <AlertDialogDescription>{t.confirmFinish(unanswered)}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t.keepGoing}</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" onClick={finish}>
+                {t.finishExam}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 }

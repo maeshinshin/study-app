@@ -1,4 +1,6 @@
+import { ChevronDown } from "lucide-preact";
 import { Badge } from "./ui/badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import type { Item, Result } from "../lib/quiz";
@@ -48,14 +50,15 @@ export default function Review(props: {
         const options = (ctx.lang === "ja" && q.ja?.options) || q.options;
         const mine = selections[i].map((s) => options[s]);
         return (
-          <details key={q.id} className="rounded-xl border bg-card p-4 text-sm">
-            <summary className="flex cursor-pointer items-start gap-2">
+          <Collapsible key={q.id} className="rounded-xl border bg-card p-4 text-sm">
+            <CollapsibleTrigger className="group flex w-full cursor-pointer items-start gap-2 text-left">
               <Badge variant={r.correct ? "secondary" : "destructive"} className="shrink-0">
                 {i + 1}. {r.correct ? t.correct : t.incorrect}
               </Badge>
               <span className="flex-1 whitespace-pre-wrap">{questionText(q, ctx.lang)}</span>
-            </summary>
-            <div className="mt-3 grid gap-2">
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-3 grid gap-2">
               <div className="flex justify-end">
                 <BookmarkButton id={q.id} ctx={ctx} />
               </div>
@@ -68,8 +71,8 @@ export default function Review(props: {
                 {r.correct_answers.map((c) => options[c]).join(" / ")}
               </p>
               <Explanation result={r} ctx={ctx} />
-            </div>
-          </details>
+            </CollapsibleContent>
+          </Collapsible>
         );
       })}
     </div>

@@ -1,7 +1,9 @@
+import { ChartColumn, LogOut } from "lucide-preact";
 import { useEffect, useState } from "preact/hooks";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "./ui/card";
 import { Checkbox } from "./ui/checkbox";
+import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import config from "study-app:config";
@@ -71,17 +73,19 @@ export default function Setup(props: {
       <Card>
         <CardHeader>
           <CardTitle>{t.title}</CardTitle>
-          <CardDescription className="flex flex-wrap items-center justify-between gap-2">
-            <span>{props.email}</span>
-            <span className="flex gap-3">
-              <button type="button" className="underline" onClick={props.onStats}>
-                {t.stats}
-              </button>
-              <a href="/cdn-cgi/access/logout" className="underline">
+          <CardDescription className="break-all">{props.email}</CardDescription>
+          <CardAction className="flex gap-1">
+            <Button variant="outline" size="sm" onClick={props.onStats}>
+              <ChartColumn />
+              {t.stats}
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <a href="/cdn-cgi/access/logout">
+                <LogOut />
                 {t.signOut}
               </a>
-            </span>
-          </CardDescription>
+            </Button>
+          </CardAction>
         </CardHeader>
       </Card>
 
@@ -153,14 +157,14 @@ export default function Setup(props: {
             </RadioGroup>
             <Label htmlFor="count" className="mt-2 flex items-center gap-3 font-normal">
               {t.howMany}
-              <input
+              <Input
                 id="count"
                 type="number"
                 inputMode="numeric"
                 min={1}
                 value={count}
                 onInput={(e) => setCount(Number(e.currentTarget.value))}
-                className="h-10 w-24 rounded-md border border-input bg-transparent px-3 text-base"
+                className="w-24"
               />
               <span className="text-muted-foreground">{t.of(pool.length)}</span>
             </Label>

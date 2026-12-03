@@ -9,6 +9,7 @@ An exam repo only holds what differs:
 ```
 exam.ts          title, timed exam settings, domain weights, Japanese domain names (see src/config.ts)
 questions/*.yaml the questions (see example/questions)
+public/favicon.svg the tab icon
 astro.config.mjs export default defineConfig({ integrations: [studyApp()] })
 wrangler.jsonc   main: node_modules/study-app/worker/index.ts, migrations_dir: node_modules/study-app/migrations
 ```
@@ -26,7 +27,7 @@ package.json of an exam repo:
 "dependencies": {
   "@astrojs/preact": "^6.1.6",
   "astro": "^7.4.13",
-  "study-app": "github:maeshinshin/study-app#v0.1.1",
+  "study-app": "github:maeshinshin/study-app#<commit>",
   "preact": "^11.2.0",
   "wrangler": "^4.169.1"
 }

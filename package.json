@@ -1,6 +1,6 @@
 {
   "name": "study-app",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Multiple-choice study app (Astro + Preact + preactcn on Cloudflare Workers, D1, Cloudflare Access): an exam repo brings exam.ts, questions/ and migrations/",
   "license": "MIT",
   "type": "module",

@@ -19,21 +19,25 @@ export default function Practice({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx
   const [attemptIds] = useState(() => exam.map(newAttemptId));
   // Option order is shuffled once per question and kept while moving around or switching language.
   const [orders] = useState(() => exam.map((q) => shuffle(q.options.map((_, i) => i))));
+  // Ending early reviews only the questions answered so far; every answer is already saved.
+  const [ended, setEnded] = useState(false);
   const t = ctx.t;
 
-  if (index === exam.length) {
-    return <Review exam={exam} selections={selections} results={results} ctx={ctx} onDone={onDone} />;
+  if (index === exam.length || ended) {
+    return <Review exam={exam.slice(0, results.length)} selections={selections} results={results} ctx={ctx} onDone={onDone} />;
   }
 
   const q = exam[index];
   const result = results[index];
 
-  async function submit() {
+  // "I don't know" sends no options: graded wrong, so the question comes back for review like a wrong answer.
+  async function submit(answer: number[]) {
     setSending(true);
     setError("");
+    setSelected(answer);
     try {
-      const r = await ctx.grade(q.id, selected, attemptIds[index]);
-      setSelections([...selections, selected]);
+      const r = await ctx.grade(q.id, answer, attemptIds[index]);
+      setSelections([...selections, answer]);
       setResults([...results, r]);
     } catch {
       setError(t.saveError);
@@ -64,7 +68,7 @@ export default function Practice({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx
         )}
         {result && <Explanation result={result} ctx={ctx} />}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex flex-col gap-2 sm:flex-row">
         {result ? (
           <Button
             size="lg"
@@ -77,10 +81,18 @@ export default function Practice({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx
             {index + 1 === exam.length ? t.results : t.next}
           </Button>
         ) : (
-          <Button size="lg" className="w-full sm:w-auto" disabled={selected.length === 0 || sending} onClick={submit}>
-            {t.submit}
-          </Button>
+          <>
+            <Button size="lg" className="w-full sm:w-auto" disabled={selected.length === 0 || sending} onClick={() => submit(selected)}>
+              {t.submit}
+            </Button>
+            <Button size="lg" variant="outline" className="w-full sm:w-auto" disabled={sending} onClick={() => submit([])}>
+              {t.dontKnow}
+            </Button>
+          </>
         )}
+        <Button size="lg" variant="ghost" className="w-full sm:ml-auto sm:w-auto" disabled={sending} onClick={() => (results.length ? setEnded(true) : onDone())}>
+          {t.endHere}
+        </Button>
       </CardFooter>
     </Card>
   );

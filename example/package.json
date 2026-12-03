@@ -1,0 +1,13 @@
+{
+  "name": "example-exam",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && study-app-seed"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "study-app": "workspace:*"
+  }
+}

@@ -1,0 +1,4 @@
+# Astro puts a content hash in every file name under /_astro/, so a changed file gets a new URL:
+# browsers may keep these for a year without asking again.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

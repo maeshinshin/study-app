@@ -1,0 +1,28 @@
+- id: 1
+  question: Which component stores all cluster state?
+  options: [etcd, kube-scheduler, kubelet, kube-proxy]
+  correct_answers: [0]
+  explanation: etcd is the key-value store behind the API server; the scheduler places Pods, the kubelet runs them on a node and kube-proxy programs Service routing.
+  question_type: single-choice
+  domain: Kubernetes Basics
+  sources:
+    - name: Kubernetes Components
+      url: https://kubernetes.io/docs/concepts/overview/components/
+  ja:
+    question: クラスターの状態をすべて保存するコンポーネントはどれですか？
+    options: [etcd, kube-scheduler, kubelet, kube-proxy]
+    explanation: etcd は API サーバーの背後にあるキーバリューストアです。kube-scheduler は Pod の配置、kubelet はノード上での Pod の実行、kube-proxy は Service のルーティングを担います。
+- id: 2
+  question: Which objects keep a set of identical Pods running? Select two.
+  options: [ReplicaSet, Deployment, ConfigMap, Service]
+  correct_answers: [0, 1]
+  explanation: A ReplicaSet keeps the desired number of Pods running and a Deployment manages ReplicaSets; a ConfigMap holds configuration and a Service gives Pods a stable address.
+  question_type: multiple-choice
+  domain: Kubernetes Basics
+  sources:
+    - name: Deployments
+      url: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+  ja:
+    question: 同じ Pod の集合を動かし続けるオブジェクトはどれですか？ 2 つ選んでください。
+    options: [ReplicaSet, Deployment, ConfigMap, Service]
+    explanation: ReplicaSet は指定した数の Pod を維持し、Deployment は ReplicaSet を管理します。ConfigMap は設定を保持し、Service は Pod に安定したアドレスを与えます。

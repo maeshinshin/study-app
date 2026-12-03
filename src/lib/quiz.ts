@@ -9,6 +9,8 @@ export type Question = {
   subdomain?: string;
   sources?: { name: string; url: string }[];
   ja?: { question: string; options: string[]; explanation: string };
+  // Raised when the answer or tested fact changes; the seed then resets everyone's stats on this question.
+  revision?: number;
 };
 
 // A question as GET /api/questions sends it: no answers or explanation until it is graded.

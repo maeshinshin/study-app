@@ -21,15 +21,25 @@ for (const q of questions) {
   if (q.ja && q.ja.options.length !== q.options.length) throw new Error(`question ${q.id}: ja.options does not match options`);
 }
 
-const lines = questions.map(
+// A question whose revision went up was rewritten (answer or tested fact changed), so its old stats no longer mean
+// anything: reset them before the upsert stores the new revision. Bookmarks stay; rows left empty are removed below.
+const revisions = questions.map((q) => `(${Number(q.id)}, ${q.revision == null ? "NULL" : Number(q.revision)})`).join(", ");
+const reset = [
+  `UPDATE progress SET attempts = 0, corrects = 0, last_correct = 0, last_at = 0, streak = 0, last_attempt = NULL ` +
+    `WHERE question_id IN (SELECT q.id FROM questions AS q JOIN (VALUES ${revisions}) AS v ON v.column1 = q.id ` +
+    `WHERE json_extract(q.data, '$.revision') IS NOT v.column2);`,
+];
+
+const lines = reset.concat(questions.map(
   (q) =>
     `INSERT INTO questions (id, domain, data) VALUES (${Number(q.id)}, ${sql(q.domain)}, ${sql(JSON.stringify(q))}) ` +
     // Unchanged questions are skipped, so a deploy writes only the rows that actually changed.
     `ON CONFLICT (id) DO UPDATE SET domain = excluded.domain, data = excluded.data WHERE questions.data IS NOT excluded.data;`,
-);
+));
 lines.push(`DELETE FROM questions WHERE id NOT IN (${ids.map(Number).join(", ")});`);
-// Runs on every deploy, so it also covers questions removed earlier; with nothing to remove it writes 0 rows.
-lines.push(`DELETE FROM progress WHERE question_id NOT IN (SELECT id FROM questions);`);
+// Runs on every deploy, so it also covers questions removed earlier and stats reset above; with nothing to remove it
+// writes 0 rows.
+lines.push(`DELETE FROM progress WHERE question_id NOT IN (SELECT id FROM questions) OR (attempts = 0 AND bookmarked = 0);`);
 
 writeFileSync("seed.sql", lines.join("\n") + "\n");
 console.log(`seed.sql: ${questions.length} questions`);

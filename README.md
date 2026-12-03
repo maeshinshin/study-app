@@ -8,7 +8,7 @@ An exam repo only holds what differs:
 
 ```
 exam.ts          title, timed exam settings, domain weights, Japanese domain names (see src/config.ts)
-questions/*.yaml the questions (see example/questions)
+questions/*.yaml the questions (see example/questions); raising a question's `revision` resets everyone's stats on it
 public/favicon.svg the tab icon
 astro.config.mjs export default defineConfig({ integrations: [studyApp()] })
 wrangler.jsonc   main: node_modules/study-app/worker/index.ts, migrations_dir: node_modules/study-app/migrations

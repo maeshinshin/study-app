@@ -23,11 +23,12 @@ for (const q of questions) {
 
 // A question whose revision went up was rewritten (answer or tested fact changed), so its old stats no longer mean
 // anything: reset them before the upsert stores the new revision. Bookmarks stay; rows left empty are removed below.
-const revisions = questions.map((q) => `(${Number(q.id)}, ${q.revision == null ? "NULL" : Number(q.revision)})`).join(", ");
+// A question without a revision counts as revision 1, so adding `revision: 1` later resets nothing.
+const revisions = questions.map((q) => `(${Number(q.id)}, ${Number(q.revision ?? 1)})`).join(", ");
 const reset = [
   `UPDATE progress SET attempts = 0, corrects = 0, last_correct = 0, last_at = 0, streak = 0, last_attempt = NULL ` +
     `WHERE question_id IN (SELECT q.id FROM questions AS q JOIN (VALUES ${revisions}) AS v ON v.column1 = q.id ` +
-    `WHERE json_extract(q.data, '$.revision') IS NOT v.column2);`,
+    `WHERE IFNULL(json_extract(q.data, '$.revision'), 1) IS NOT v.column2);`,
 ];
 
 const lines = reset.concat(questions.map(

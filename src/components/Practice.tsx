@@ -53,7 +53,7 @@ export default function Practice({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx
           </span>
         </CardDescription>
         <Progress value={(index / exam.length) * 100} />
-        <CardTitle className="text-base leading-relaxed">{questionText(q, ctx.lang)}</CardTitle>
+        <CardTitle className="text-base leading-relaxed whitespace-pre-wrap">{questionText(q, ctx.lang)}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3">
         <Options q={q} order={orders[index]} lang={ctx.lang} selected={selected} onChange={setSelected} correctAnswers={result?.correct_answers} />

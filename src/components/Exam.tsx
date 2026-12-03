@@ -72,7 +72,7 @@ export default function Exam({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx; on
               <BookmarkButton id={q.id} ctx={ctx} />
             </span>
           </CardDescription>
-          <CardTitle className="text-base leading-relaxed">{questionText(q, ctx.lang)}</CardTitle>
+          <CardTitle className="text-base leading-relaxed whitespace-pre-wrap">{questionText(q, ctx.lang)}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3">
           <Options

@@ -53,17 +53,17 @@ export default function Review(props: {
               <Badge variant={r.correct ? "secondary" : "destructive"} className="shrink-0">
                 {i + 1}. {r.correct ? t.correct : t.incorrect}
               </Badge>
-              <span className="flex-1">{questionText(q, ctx.lang)}</span>
+              <span className="flex-1 whitespace-pre-wrap">{questionText(q, ctx.lang)}</span>
             </summary>
             <div className="mt-3 grid gap-2">
               <div className="flex justify-end">
                 <BookmarkButton id={q.id} ctx={ctx} />
               </div>
-              <p>
+              <p className="whitespace-pre-wrap">
                 <span className="text-muted-foreground">{t.yourAnswer}: </span>
                 {mine.length ? mine.join(" / ") : t.noAnswer}
               </p>
-              <p>
+              <p className="whitespace-pre-wrap">
                 <span className="text-muted-foreground">{t.correct}: </span>
                 {r.correct_answers.map((c) => options[c]).join(" / ")}
               </p>

@@ -4,7 +4,7 @@ import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import type { Lang } from "../lib/i18n";
 import type { Item } from "../lib/quiz";
 
-// The answer choices of one question, shown in `order` (original indexes). Values stay original indexes, so grading
+// The answer choices of one question (line breaks kept, for YAML and commands), shown in `order` (original indexes). Values stay original indexes, so grading
 // and correct_answers are unaffected. Once `correctAnswers` is known the right ones are highlighted.
 export default function Options(props: {
   q: Item;
@@ -33,7 +33,7 @@ export default function Options(props: {
               checked={selected.includes(i)}
               onCheckedChange={(on) => onChange(on ? [...selected, i] : selected.filter((s) => s !== i))}
             />
-            {options[i]}
+            <span className="whitespace-pre-wrap">{options[i]}</span>
           </Label>
         ))}
       </div>
@@ -49,7 +49,7 @@ export default function Options(props: {
       {order.map((i) => (
         <Label key={i} htmlFor={`o${i}`} className={rowClass(i)}>
           <RadioGroupItem value={String(i)} id={`o${i}`} className="mt-0.5" />
-          {options[i]}
+          <span className="whitespace-pre-wrap">{options[i]}</span>
         </Label>
       ))}
     </RadioGroup>

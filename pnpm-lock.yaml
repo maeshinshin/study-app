@@ -166,9 +166,6 @@ importers:
 
   .:
     dependencies:
-      '@astrojs/preact':
-        specifier: ^6.1.6
-        version: 6.1.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
@@ -184,9 +181,6 @@ importers:
       lucide-preact:
         specifier: ^1.84.0
         version: 1.86.0(preact@11.2.0)
-      preact:
-        specifier: ^11.2.0
-        version: 11.2.0(preact-render-to-string@6.8.3)
       tailwind-merge:
         specifier: ^3.7.1
         version: 3.7.3
@@ -200,6 +194,9 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
     devDependencies:
+      '@astrojs/preact':
+        specifier: ^6.1.6
+        version: 6.1.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@cloudflare/workers-types':
         specifier: ^5.20261129.1
         version: 5.20261201.1
@@ -209,18 +206,27 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.14(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
+      preact:
+        specifier: ^11.2.0
+        version: 11.2.0(preact-render-to-string@6.8.3)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
 
   example:
     dependencies:
+      '@astrojs/preact':
+        specifier: ^6.1.6
+        version: 6.1.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       astro:
         specifier: ^7.4.13
         version: 7.4.14(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
       study-app:
         specifier: workspace:*
         version: link:..
+      preact:
+        specifier: ^11.2.0
+        version: 11.2.0(preact-render-to-string@6.8.3)
 
 packages:
 

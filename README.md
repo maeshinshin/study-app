@@ -23,8 +23,16 @@ package.json of an exam repo:
   "build": "astro build && study-app-seed",
   "deploy": "(wrangler d1 info DB > /dev/null 2>&1 || wrangler d1 create <db-name> --update-config=false) && wrangler d1 migrations apply DB --remote && wrangler d1 execute DB --remote --file=seed.sql && wrangler deploy"
 },
-"dependencies": { "astro": "^7.4.13", "study-app": "github:maeshinshin/study-app#v0.1.0", "wrangler": "^4.169.1" }
+"dependencies": {
+  "@astrojs/preact": "^6.1.6",
+  "astro": "^7.4.13",
+  "study-app": "github:maeshinshin/study-app#v0.1.1",
+  "preact": "^11.2.0",
+  "wrangler": "^4.169.1"
+}
 ```
+
+Astro loads the Preact renderer from the exam repo, so `@astrojs/preact` and `preact` are peer dependencies.
 
 The Worker needs `TEAM_DOMAIN` (`https://<team>.cloudflareaccess.com`) and `POLICY_AUD` (the Access application's
 AUD tag) as runtime variables or secrets.

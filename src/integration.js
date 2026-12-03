@@ -27,6 +27,8 @@ export default function studyApp() {
                 load: (resolved) => (resolved === "\0" + id ? `export { default } from ${JSON.stringify(examFile)};` : undefined),
               },
             ],
+            // Vite compiles this package's TSX (in node_modules) with the default React JSX runtime; point it at Preact.
+            resolve: { alias: { "react/jsx-runtime": "preact/jsx-runtime", "react/jsx-dev-runtime": "preact/jsx-dev-runtime" } },
             // The package ships TypeScript sources that import the virtual module, so Vite must not pre-bundle it.
             optimizeDeps: { exclude: ["study-app"] },
             ssr: { noExternal: ["study-app"] },

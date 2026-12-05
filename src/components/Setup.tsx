@@ -5,7 +5,6 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { Checkbox } from "./ui/checkbox";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import config from "study-app:config";
 import { isDue, shuffle, status, type Item, type Status } from "../lib/quiz";
 import type { Ctx } from "./Shared";
@@ -16,16 +15,17 @@ const MODES: Mode[] = ["all", "new", "due", "weak", "bookmarked"];
 // Practice settings survive reloads for an hour after the page was last used (per browser, nothing goes to D1).
 const SETTINGS_KEY = "practice-settings";
 const SETTINGS_TTL = 60 * 60 * 1000;
-type Settings = { picked: string[]; mode: Mode; count: number };
+type Settings = { picked: string[]; modes: Mode[]; count: number };
 
 function loadSettings(domains: string[]): Settings | null {
   try {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "null");
     if (!s || !(Date.now() - s.savedAt < SETTINGS_TTL)) return null;
     const picked = Array.isArray(s.picked) ? domains.filter((d) => s.picked.includes(d)) : [];
-    if (!picked.length || !MODES.includes(s.mode)) return null;
+    const modes = Array.isArray(s.modes) ? MODES.filter((m) => s.modes.includes(m)) : [];
+    if (!picked.length || !modes.length) return null;
     // An emptied count box is saved as 0; keep the rest and fall back to the default count.
-    return { picked, mode: s.mode, count: Number.isInteger(s.count) && s.count > 0 ? s.count : 20 };
+    return { picked, modes, count: Number.isInteger(s.count) && s.count > 0 ? s.count : 20 };
   } catch {
     return null;
   }
@@ -49,14 +49,14 @@ export default function Setup(props: {
   const domains = [...new Set(items.map((q) => q.domain))];
   const [saved] = useState(() => loadSettings(domains));
   const [picked, setPicked] = useState(saved?.picked ?? domains);
-  const [mode, setMode] = useState<Mode>(saved?.mode ?? "all");
+  const [modes, setModes] = useState<Mode[]>(saved?.modes ?? MODES);
   const [count, setCount] = useState(saved?.count ?? 20);
 
   useEffect(() => {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ picked, mode, count, savedAt: Date.now() }));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ picked, modes, count, savedAt: Date.now() }));
     } catch {}
-  }, [picked, mode, count]);
+  }, [picked, modes, count]);
   const now = Date.now();
 
   const tests: Record<Mode, (q: Item) => boolean> = {
@@ -66,7 +66,10 @@ export default function Setup(props: {
     weak: (q) => ctx.stats.get(q.id)?.lastCorrect === false,
     bookmarked: (q) => ctx.bookmarks.has(q.id),
   };
-  const pool = items.filter((q) => picked.includes(q.domain) && tests[mode](q));
+  // Checked filters add up; "all" matches every question, so checking it checks the rest and unchecking any other unchecks it.
+  const pool = items.filter((q) => picked.includes(q.domain) && modes.some((m) => tests[m](q)));
+  const toggleMode = (m: Mode, on: boolean) =>
+    setModes(m === "all" ? (on ? MODES : []) : on ? [...modes, m] : modes.filter((x) => x !== m && x !== "all"));
 
   return (
     <div className="grid gap-4">
@@ -141,10 +144,10 @@ export default function Setup(props: {
           </fieldset>
           <fieldset className="grid gap-2">
             <legend className="mb-2 font-medium">{t.questions}</legend>
-            <RadioGroup value={mode} onValueChange={(v) => setMode(v as Mode)} className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               {MODES.map((m) => (
                 <Label key={m} htmlFor={m} className="flex items-center gap-3 rounded-lg border p-3 font-normal">
-                  <RadioGroupItem value={m} id={m} />
+                  <Checkbox id={m} checked={modes.includes(m)} onCheckedChange={(on) => toggleMode(m, on === true)} />
                   <span className="flex flex-1 items-center gap-2">
                     {modeColor[m] && <span aria-hidden="true" className={"size-2 rounded-full " + modeColor[m]} />}
                     {t.modes[m]}
@@ -154,7 +157,7 @@ export default function Setup(props: {
                   </span>
                 </Label>
               ))}
-            </RadioGroup>
+            </div>
             <Label htmlFor="count" className="mt-2 flex items-center gap-3 font-normal">
               {t.howMany}
               <Input

@@ -21,8 +21,8 @@ import Review from "./Review";
 import { BookmarkButton, QuestionMeta, questionText, type Ctx } from "./Shared";
 
 // Timed exam: answers can be changed freely and are graded together at the end (or when time runs out).
-export default function Exam({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx; onDone: () => void }) {
-  const [deadline] = useState(() => Date.now() + config.minutes * 60 * 1000);
+export default function Exam({ exam, minutes, ctx, onDone }: { exam: Item[]; minutes: number; ctx: Ctx; onDone: () => void }) {
+  const [deadline] = useState(() => Date.now() + minutes * 60 * 1000);
   const [now, setNow] = useState(Date.now());
   const [index, setIndex] = useState(0);
   const [selections, setSelections] = useState<number[][]>(() => exam.map(() => []));
@@ -65,7 +65,7 @@ export default function Exam({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx; on
 
   const q = exam[index];
   const unanswered = selections.filter((s) => s.length === 0).length;
-  const minutes = Math.floor(left / 60000);
+  const mins = Math.floor(left / 60000);
   const seconds = Math.floor((left % 60000) / 1000);
 
   return (
@@ -73,7 +73,7 @@ export default function Exam({ exam, ctx, onDone }: { exam: Item[]; ctx: Ctx; on
       <div className="sticky top-0 z-10 flex items-center justify-between rounded-lg border bg-background/95 px-3 py-2 backdrop-blur">
         <span className="text-sm text-muted-foreground">{t.timeLeft}</span>
         <span role="timer" className={"font-mono text-lg tabular-nums " + (left < 5 * 60000 ? "text-destructive" : "")}>
-          {minutes}:{String(seconds).padStart(2, "0")}
+          {mins}:{String(seconds).padStart(2, "0")}
         </span>
       </div>
       <Card>

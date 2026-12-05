@@ -5,6 +5,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { Checkbox } from "./ui/checkbox";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import config from "study-app:config";
 import { isDue, shuffle, status, type Item, type Status } from "../lib/quiz";
 import type { Ctx } from "./Shared";
@@ -31,6 +32,9 @@ function loadSettings(domains: string[]): Settings | null {
   }
 }
 
+// The timed exam at full length or cut down, keeping the real exam's time per question.
+const SIZES = [1, 1 / 2, 1 / 4].map((f) => ({ questions: Math.round(config.questions * f), minutes: Math.round(config.minutes * f) }));
+
 // Same colours in the bars, their legend and the matching practice filters. Unanswered is the bar's track.
 const statusColor: Record<Status, string> = { ok: "bg-green-600", due: "bg-amber-500", wrong: "bg-red-600", new: "border bg-muted" };
 const modeColor: Partial<Record<Mode, string>> = { due: statusColor.due, weak: statusColor.wrong };
@@ -41,7 +45,7 @@ export default function Setup(props: {
   email: string;
   ctx: Ctx;
   onPractice: (exam: Item[]) => void;
-  onExam: () => void;
+  onExam: (questions: number, minutes: number) => void;
   onStats: () => void;
 }) {
   const { items, ctx } = props;
@@ -51,6 +55,8 @@ export default function Setup(props: {
   const [picked, setPicked] = useState(saved?.picked ?? domains);
   const [modes, setModes] = useState<Mode[]>(saved?.modes ?? MODES);
   const [count, setCount] = useState(saved?.count ?? 20);
+  const [size, setSize] = useState(0);
+  const exam = SIZES[size];
 
   useEffect(() => {
     try {
@@ -95,10 +101,20 @@ export default function Setup(props: {
       <Card>
         <CardHeader>
           <CardTitle>{t.examMode}</CardTitle>
-          <CardDescription>{t.examIntro(config.questions, config.minutes, config.passPercent)}</CardDescription>
+          <CardDescription>{t.examIntro(exam.questions, exam.minutes, config.passPercent)}</CardDescription>
         </CardHeader>
+        <CardContent>
+          <RadioGroup value={String(size)} onValueChange={(v) => setSize(Number(v))} className="grid gap-2 sm:grid-cols-3">
+            {SIZES.map((s, i) => (
+              <Label key={i} htmlFor={`size-${i}`} className="flex items-center gap-3 rounded-lg border p-3 font-normal">
+                <RadioGroupItem value={String(i)} id={`size-${i}`} />
+                {t.examSize(s.questions, s.minutes)}
+              </Label>
+            ))}
+          </RadioGroup>
+        </CardContent>
         <CardFooter>
-          <Button size="lg" className="w-full sm:w-auto" onClick={props.onExam}>
+          <Button size="lg" className="w-full sm:w-auto" onClick={() => props.onExam(exam.questions, exam.minutes)}>
             {t.startExam}
           </Button>
         </CardFooter>

@@ -13,7 +13,7 @@ import Stats from "./Stats";
 import ThemeToggle from "./ThemeToggle";
 
 type Data = { email: string; questions: Item[]; progress: ProgressRow[]; bookmarks: number[] };
-type View = { name: "setup" } | { name: "stats" } | { name: "practice" | "exam"; exam: Item[] };
+type View = { name: "setup" } | { name: "stats" } | { name: "practice"; exam: Item[] } | { name: "exam"; exam: Item[]; minutes: number };
 
 function initialLang(): Lang {
   try {
@@ -121,13 +121,13 @@ export default function Quiz() {
           email={data.email}
           ctx={ctx}
           onPractice={(exam) => setView({ name: "practice", exam })}
-          onExam={() => setView({ name: "exam", exam: pickExam(data.questions, config.weights, config.questions) })}
+          onExam={(n, minutes) => setView({ name: "exam", exam: pickExam(data.questions, config.weights, n), minutes })}
           onStats={() => setView({ name: "stats" })}
         />
       )}
       {view.name === "stats" && <Stats items={data.questions} ctx={ctx} onBack={() => setView({ name: "setup" })} />}
       {view.name === "practice" && <Practice exam={view.exam} ctx={ctx} onDone={done} />}
-      {view.name === "exam" && <Exam exam={view.exam} ctx={ctx} onDone={done} />}
+      {view.name === "exam" && <Exam exam={view.exam} minutes={view.minutes} ctx={ctx} onDone={done} />}
     </>
   );
 }

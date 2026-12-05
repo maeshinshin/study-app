@@ -31,6 +31,7 @@ export const text = {
     examIntro: (n: number, min: number, pass: number) =>
       `${n} questions from every domain, weighted like the real exam. ${min} minutes. Pass mark ${pass}%. Answers and explanations are shown at the end.`,
     startExam: "Start exam",
+    examSize: (n: number, min: number) => `${n} questions, ${min} min`,
     score: (score: number, total: number, pct: number) => `Score: ${score} / ${total} (${pct}%)`,
     passed: "Passed",
     failed: "Not passed",
@@ -90,6 +91,7 @@ export const text = {
     examIntro: (n: number, min: number, pass: number) =>
       `全分野から本番と同じ配分で ${n} 問、制限時間 ${min} 分、合格ライン ${pass}%。正解と解説は最後にまとめて表示します。`,
     startExam: "受験を開始",
+    examSize: (n: number, min: number) => `${n} 問・${min} 分`,
     score: (score: number, total: number, pct: number) => `スコア: ${score} / ${total}（${pct}%）`,
     passed: "合格",
     failed: "不合格",
